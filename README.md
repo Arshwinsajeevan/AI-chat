@@ -28,10 +28,11 @@ The goal was to build a **simple, realistic, production-style system**, not a de
 
 ## How to Run Locally
 
-### 1. Clone the repository
+
 ```bash
-git clone <your-github-repo-url>
-cd spur-ai-chat
+1. Clone the repository
+git clone https://github.com/Arshwinsajeevan/AI-chat.git
+cd AI-chat
 
 
 -- Backend Setup
@@ -44,7 +45,7 @@ npm install
 Create a .env file inside the backend folder:
 
 PORT=4000
-OPENAI_API_KEY=your_openai_api_key_here
+OPENAI_API_KEY=openai_api_key_here
 
 Note:
 If the API key is missing or has no quota, the app will still work and return a friendly fallback message instead of crashing.
@@ -52,11 +53,9 @@ If the API key is missing or has no quota, the app will still work and return a 
 4. Set up the database (Prisma)
 
 Run Prisma migration to create the SQLite database:
-
 npx prisma migrate dev
 
 This will:
-
 Create dev.db
 
 Set up Conversation and Message tables
@@ -64,19 +63,18 @@ Set up Conversation and Message tables
 Generate Prisma client
 
 (Optional) You can inspect data using:
-
 npx prisma studio
 
 5. Start the backend server
 npm run dev
 
 Backend runs at:
-
 http://localhost:4000
 
 
 
 -- Frontend Setup
+
 6. Install frontend dependencies
 cd ../frontend
 npm install
@@ -85,7 +83,6 @@ npm install
 npm run dev
 
 Frontend runs at:
-
 http://localhost:5173
 
 Open this URL in your browser to use the chat UI.
@@ -147,9 +144,7 @@ If the LLM API fails, users receive a friendly fallback message instead of an er
 Basic store knowledge is embedded directly in the system prompt:
 
     Shipping policy
-
     Return & refund policy
-
     Support hours
 
 This ensures consistent and reliable answers without relying on the model to guess or hallucinate.
