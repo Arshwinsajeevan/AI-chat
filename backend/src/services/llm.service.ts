@@ -1,8 +1,8 @@
-import OpenAI from "openai";
+import Groq from "groq-sdk";
 import { STORE_FAQ } from "../utils/constants";
 
-const client = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY
+const client = new Groq({
+  apiKey: process.env.GROQ_API_KEY
 });
 
 export interface LLMHistoryMessage {
@@ -28,7 +28,7 @@ export async function generateReply(
     ];
 
     const completion = await client.chat.completions.create({
-      model: "gpt-4o-mini",
+      model: "llama-3.1-8b-instant",
       messages,
       max_tokens: 200,
       temperature: 0.3
