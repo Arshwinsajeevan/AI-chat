@@ -4,7 +4,7 @@ This project is a small AI-powered customer support chat application.
 
 It simulates a real live-chat widget where users can ask common support questions (shipping, returns, support hours), and an AI agent responds using a real LLM API.
 
-The goal was to build a **simple, realistic, production-style system** with clean architecture, persistence, and graceful failure handling — not a demo toy.
+The goal was to build a **simple, realistic, production-style system** with clean architecture, persistence, and graceful failure handling.
 
 ---
 
@@ -37,12 +37,11 @@ Frontend & Backend are deployed and live:
 ---
 
 ## How to Run Locally
-
-### 1. Clone the repository
 ```bash
+ 1. Clone the repository
+
 git clone https://github.com/Arshwinsajeevan/AI-chat.git
 cd AI-chat
-
 
  -- Backend Setup
 
@@ -55,7 +54,6 @@ Create a .env file inside the backend folder:
 
 PORT=4000
 GROQ_API_KEY=your_groq_api_key_here
-
 
 Note
 If the API key is missing or has no quota, the app does not crash.
@@ -84,7 +82,6 @@ Backend runs at:
 http://localhost:4000
 
 
-
  -- Frontend Setup
 
 6. Install frontend dependencies
@@ -103,7 +100,6 @@ Frontend runs at:
 http://localhost:5173
 
 
-
  -- Application Flow (High-Level)
 
 User opens the chat UI
@@ -117,8 +113,8 @@ Backend:
         System prompt
         FAQ context
         Conversation history
-    AI response is returned and rendered
-    Session continues across reloads using sessionId
+AI response is returned and rendered
+Session continues across reloads using sessionId
 
 
  -- Backend Architecture Overview
@@ -131,7 +127,6 @@ src/
 ├── db/            # Prisma client
 ├── utils/         # Validation & constants
 ├── types/         # API contracts
-
 
 Routes handle HTTP only
 Services contain business logic
@@ -163,7 +158,6 @@ All LLM errors handled gracefully:
     Quota exceeded
 
 If the LLM fails, users see:
-
 “Sorry, I’m having trouble responding right now. Please try again shortly.”
 
 
@@ -190,13 +184,13 @@ User can reset and start a new chat manually
 
  -- Trade-offs & Future Improvements
 
-Trade-offs
+Trade-offs,
 
 FAQs are hardcoded instead of DB-driven (kept simple)
 No authentication (not required)
 No external platform integrations
 
-If I Had More Time
+If I Had More Time,
 
 Store FAQs in DB with admin UI
 Add streaming responses
