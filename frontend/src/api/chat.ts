@@ -1,4 +1,5 @@
-const API_URL = "http://localhost:4000";
+const API_URL =
+  import.meta.env.VITE_API_URL || "http://localhost:4000";
 
 export interface ChatResponse {
   reply: string;
@@ -17,6 +18,19 @@ export async function sendMessage(
 
   if (!res.ok) {
     throw new Error("Failed to send message");
+  }
+
+  return res.json();
+}
+
+/**
+ * Fetch previous conversation messages
+ */
+export async function fetchConversation(sessionId: string) {
+  const res = await fetch(`${API_URL}/chat/conversation/${sessionId}`);
+
+  if (!res.ok) {
+    throw new Error("Failed to fetch conversation");
   }
 
   return res.json();

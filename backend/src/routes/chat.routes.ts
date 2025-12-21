@@ -10,6 +10,9 @@ import { ChatRequest, ChatResponse } from "../types/chat";
 
 const router = Router();
 
+/**
+ * Send a new message
+ */
 router.post("/message", async (req, res) => {
   try {
     const { message, sessionId } = req.body as ChatRequest;
@@ -51,6 +54,29 @@ router.post("/message", async (req, res) => {
     console.error("Chat route error:", err);
     return res.status(500).json({
       error: "Something went wrong. Please try again later."
+    });
+  }
+});
+
+/**
+ * Fetch conversation history (for session persistence)
+ */
+router.get("/conversation/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const messages = await getConversationHistory(id);
+
+    return res.json({
+      messages: messages.map((m) => ({
+        sender: m.sender,
+        text: m.text
+      }))
+    });
+  } catch (err) {
+    console.error("Fetch conversation error:", err);
+    return res.status(500).json({
+      error: "Unable to load conversation history"
     });
   }
 });
