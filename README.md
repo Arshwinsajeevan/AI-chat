@@ -1,11 +1,22 @@
-# Spur – AI Live Chat Support Agent
+# AI Live Chat Support Agent
 
-This project is a small AI-powered customer support chat application built as part of the **Spur Founding Engineer take-home assignment**.
+This project is a small AI-powered customer support chat application.
 
-It simulates a live chat widget where users can ask common support questions (shipping, returns, support hours), and an AI agent responds using a real LLM API.
+It simulates a real live-chat widget where users can ask common support questions (shipping, returns, support hours), and an AI agent responds using a real LLM API.
 
-The goal was to build a **simple, realistic, production-style system**, not a demo toy.
+The goal was to build a **simple, realistic, production-style system** with clean architecture, persistence, and graceful failure handling — not a demo toy.
 
+---
+
+## Live Demo
+
+Frontend & Backend are deployed and live:
+
+- **Backend API**:  
+  https://ai-chat-ymrz.onrender.com
+
+- **Frontend**:  
+  https://ai-chat-eight-beryl.vercel.app/
 ---
 
 ## Tech Stack
@@ -15,57 +26,58 @@ The goal was to build a **simple, realistic, production-style system**, not a de
 - TypeScript
 - Express
 - Prisma ORM
-- SQLite (local, file-based DB)
-- OpenAI API
+- SQLite (file-based DB)
+- Groq LLM API
 
 ### Frontend
 - React (Vite)
 - TypeScript
-- Plain CSS (no UI frameworks)
+- Plain CSS (no UI framework)
 
 ---
 
-
 ## How to Run Locally
 
-
+### 1. Clone the repository
 ```bash
-1. Clone the repository
 git clone https://github.com/Arshwinsajeevan/AI-chat.git
 cd AI-chat
 
 
--- Backend Setup
+ -- Backend Setup
+
 2. Install backend dependencies
 cd backend
 npm install
 
 3. Environment variables
-
 Create a .env file inside the backend folder:
 
 PORT=4000
-OPENAI_API_KEY=openai_api_key_here
+GROQ_API_KEY=your_groq_api_key_here
 
-Note:
-If the API key is missing or has no quota, the app will still work and return a friendly fallback message instead of crashing.
+
+Note
+If the API key is missing or has no quota, the app does not crash.
+The backend returns a friendly fallback message instead.
 
 4. Set up the database (Prisma)
+This project uses Prisma + SQLite with schema-driven setup.
 
-Run Prisma migration to create the SQLite database:
-npx prisma migrate dev
+Run:
+npx prisma generate
+npx prisma db push
 
 This will:
+
 Create dev.db
-
-Set up Conversation and Message tables
-
+Create Conversation and Message tables
 Generate Prisma client
 
-(Optional) You can inspect data using:
+(Optional) Inspect data:
 npx prisma studio
 
-5. Start the backend server
+5. Start the backend
 npm run dev
 
 Backend runs at:
@@ -73,95 +85,133 @@ http://localhost:4000
 
 
 
--- Frontend Setup
+ -- Frontend Setup
 
 6. Install frontend dependencies
 cd ../frontend
 npm install
 
-7. Start the frontend
+7. Environment variables
+
+Create a .env file inside frontend:
+VITE_API_URL=http://localhost:4000
+
+8. Start the frontend
 npm run dev
 
 Frontend runs at:
 http://localhost:5173
 
-Open this URL in your browser to use the chat UI.
 
 
+ -- Application Flow (High-Level)
 
--- Application Flow (High Level)
-
-User opens the chat UI and sends a message
-Frontend sends the message to the backend
+User opens the chat UI
+User sends a message
+Frontend calls backend API with message + sessionId
 Backend:
     Validates input
-    Creates or reuses a conversation session
-    Stores user and AI messages in the database
-    Calls the LLM with conversation history + FAQ context
-AI response is returned and shown in the UI
-Session continues across messages using sessionId
+    Creates or reuses a conversation
+    Persists user & AI messages
+    Calls the LLM with:
+        System prompt
+        FAQ context
+        Conversation history
+    AI response is returned and rendered
+    Session continues across reloads using sessionId
 
 
+ -- Backend Architecture Overview
 
--- Backend Architecture Overview
-
-Backend is structured with clear separation of concerns:
+Clear separation of concerns:
 
 src/
-├── routes/        # API routes
-├── services/      # Business logic (LLM, chat handling)
+├── routes/        # HTTP endpoints
+├── services/      # Chat logic & LLM integration
 ├── db/            # Prisma client
 ├── utils/         # Validation & constants
 ├── types/         # API contracts
 
 
 Routes handle HTTP only
-Services contain logic
+Services contain business logic
 LLM integration is fully encapsulated
 Easy to extend to WhatsApp / Instagram later
 
 
--- LLM Integration Notes
+ -- LLM Integration Notes
 
-Provider: OpenAI
-Model: gpt-4o-mini
-Integration: Wrapped inside generateReply() service
-Prompting strategy:
-    System prompt defines the AI as a support agent
-    Includes store FAQ (shipping, returns, support hours)
-    Conversation history is passed for context
-Guardrails:
-    Token limit set to control cost
-    Conversation history capped to last 10 messages
-    All LLM errors (invalid key, rate limit, quota) are caught and handled gracefully
-
-If the LLM API fails, users receive a friendly fallback message instead of an error.
+Provider: Groq
+Model: LLaMA-based (Groq supported)
+Integration: Wrapped inside generateReply()
 
 
+--Prompting Strategy
 
---FAQ / Domain Knowledge
-
-Basic store knowledge is embedded directly in the system prompt:
-
-    Shipping policy
-    Return & refund policy
-    Support hours
-
-This ensures consistent and reliable answers without relying on the model to guess or hallucinate.
+System prompt defines the AI as a helpful e-commerce support agent
+Store FAQ is injected for reliable answers
+Conversation history is passed for context
 
 
+--Guardrails
 
--- Trade-offs & Future Improvements
+Token limit to control cost
+Conversation history capped
+All LLM errors handled gracefully:
+    Invalid key
+    Rate limit
+    Quota exceeded
 
-Trade-offs made:
+If the LLM fails, users see:
 
-FAQs are hardcoded instead of stored in DB for simplicity
-No authentication (not required for the assignment)
-No external integrations (Shopify, WhatsApp, etc.)
+“Sorry, I’m having trouble responding right now. Please try again shortly.”
 
 
-If I had more time:
+ -- FAQ / Domain Knowledge
 
-Move FAQs to a database with an admin UI
-Add streaming responses for better UX
-Add basic analytics (response time, message count)
+The agent is seeded with basic store knowledge:
+Shipping policy
+Return & refund policy
+Support hours
+
+FAQs are embedded in the system prompt to ensure:
+Consistent answers
+No hallucinations
+Predictable behavior
+
+
+ -- Session Persistence
+
+Each chat session has a unique sessionId
+Messages are persisted in SQLite
+Sessions survive page reloads
+User can reset and start a new chat manually
+
+
+ -- Trade-offs & Future Improvements
+
+Trade-offs
+
+FAQs are hardcoded instead of DB-driven (kept simple)
+No authentication (not required)
+No external platform integrations
+
+If I Had More Time
+
+Store FAQs in DB with admin UI
+Add streaming responses
+Add basic analytics (response time, usage)
+
+
+ -- Summary
+
+This project demonstrates:
+
+Clean full-stack architecture
+Real LLM integration
+Persistence & session handling
+Production debugging & deployment
+Graceful error handling
+Built with a focus on clarity, robustness, and extensibility, closely matching what a founding engineer would work on at Spur.
+
+```
