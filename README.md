@@ -206,6 +206,6 @@ Real LLM integration
 Persistence & session handling
 Production debugging & deployment
 Graceful error handling
-Built with a focus on clarity, robustness, and extensibility, closely matching what a founding engineer would work on at Spur.
+Built with a focus on clarity, robustness, and extensibility.
 
 ```
